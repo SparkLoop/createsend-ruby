@@ -54,6 +54,7 @@ class CreateSendTest < Test::Unit::TestCase
         client_id, client_secret, redirect_uri, code)
 
       FakeWeb.last_request.body.should be == "grant_type=authorization_code&client_id=8998879&client_secret=iou0q9wud0q9wd0q9wid0q9iwd0q9wid0q9wdqwd&redirect_uri=http%3A%2F%2Fexample.com%2Fauth&code=jdiwouo8uowi9o9o"
+      FakeWeb.last_request["Content-Type"].should be == "application/x-www-form-urlencoded"
       access_token.should be == "SlAV32hkKG"
       expires_in.should be == 1209600
       refresh_token.should be == "tGzv3JOkF0XG5Qx2TlKWIA"
@@ -83,6 +84,7 @@ class CreateSendTest < Test::Unit::TestCase
       new_access_token, new_expires_in, new_refresh_token = CreateSend::CreateSend.refresh_access_token refresh_token
 
       FakeWeb.last_request.body.should be == "grant_type=refresh_token&refresh_token=#{ERB::Util.url_encode(refresh_token)}"
+      FakeWeb.last_request["Content-Type"].should be == "application/x-www-form-urlencoded"
       new_access_token.should be == "SlAV32hkKG2e12e"
       new_expires_in.should be == 1209600
       new_refresh_token.should be == "tGzv3JOkF0XG5Qx2TlKWIA"

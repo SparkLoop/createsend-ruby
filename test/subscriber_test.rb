@@ -40,6 +40,20 @@ class SubscriberTest < Test::Unit::TestCase
       email_address.should be == "subscriber@example.com"
     end
 
+    should "leave the SMS fields out when they are not given" do
+      stub_post(@auth, "subscribers/#{@list_id}.json", "add_subscriber.json")
+      CreateSend::Subscriber.add @auth, @list_id, "subscriber@example.com", nil, [], true, "Yes"
+      JSON.parse(FakeWeb.last_request.body).keys.should be == %w[EmailAddress Name CustomFields Resubscribe RestartSubscriptionBasedAutoresponders ConsentToTrack]
+    end
+
+    should "send the SMS fields when they are given" do
+      stub_post(@auth, "subscribers/#{@list_id}.json", "add_subscriber.json")
+      CreateSend::Subscriber.add @auth, @list_id, "subscriber@example.com", "Subscriber", [], true, "Yes", false, "+15555550100", "No"
+      body = JSON.parse(FakeWeb.last_request.body)
+      body["MobileNumber"].should be == "+15555550100"
+      body["ConsentToSendSms"].should be == "No"
+    end
+
     should "add a subscriber with custom fields" do
       stub_post(@auth, "subscribers/#{@list_id}.json", "add_subscriber.json")
       custom_fields = [ { :Key => 'website', :Value => 'http://example.com/' } ]

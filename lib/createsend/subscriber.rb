@@ -27,16 +27,18 @@ module CreateSend
       options = { :body => {
         :EmailAddress => email_address,
         :Name => name,
-        :MobileNumber => mobile_number,
         :CustomFields => custom_fields,
         :Resubscribe => resubscribe,
         :RestartSubscriptionBasedAutoresponders => 
           restart_subscription_based_autoresponders,
-        :ConsentToTrack => consent_to_track,
-        :ConsentToSendSms => consent_to_send_sms }.to_json }
+        :ConsentToTrack => consent_to_track }.merge(Subscriber.sms_fields(mobile_number, consent_to_send_sms)).to_json }
       cs = CreateSend.new auth
       response = cs.post "/subscribers/#{list_id}.json", options
       response.parsed_response
+    end
+
+    def self.sms_fields(mobile_number, consent_to_send_sms)
+      { :MobileNumber => mobile_number, :ConsentToSendSms => consent_to_send_sms }.compact
     end
 
     # Imports subscribers into a subscriber list.
@@ -78,13 +80,11 @@ module CreateSend
         :body => {
           :EmailAddress => new_email_address,
           :Name => name,
-          :MobileNumber => mobile_number,
           :CustomFields => custom_fields,
           :Resubscribe => resubscribe,
           :RestartSubscriptionBasedAutoresponders => 
             restart_subscription_based_autoresponders,
-          :ConsentToTrack => consent_to_track,
-          :ConsentToSendSms => consent_to_send_sms }.to_json }
+          :ConsentToTrack => consent_to_track }.merge(Subscriber.sms_fields(mobile_number, consent_to_send_sms)).to_json }
       put "/subscribers/#{@list_id}.json", options
       # Update @email_address, so this object can continue to be used reliably
       @email_address = new_email_address
